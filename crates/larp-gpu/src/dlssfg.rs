@@ -849,7 +849,7 @@ fn wants_inputs() -> bool {
 }
 
 fn shared_inputs() -> bool {
-    crate::xefg::presents() || crate::framewarp::wants_inputs() || crate::dlss::nr::epoch() != 0
+    crate::xefg::presents() || crate::framewarp::wants_inputs() || crate::dlss::nr::epoch() != 0 || crate::studio::wants_depth()
 }
 
 fn capture_epoch() -> Option<u64> {
@@ -1191,6 +1191,29 @@ pub(crate) fn peek_for_nr(epoch: u64) -> Option<NrInputs> {
             reset: i.reset,
             depth_inverted: i.depth_inverted,
             serial: i.serial,
+            hold: Box::new(i.copies.clone()),
+        })
+    })
+}
+
+/// The depth and the camera of the last frame submitted, for the photo
+/// studio's own settings ([`crate::studio`]), which ask before neural
+/// rendering does: left where they are if anybody takes them later, as in
+/// [`peek_for_nr`].
+pub(crate) fn peek_for_studio() -> Option<crate::studio::Depth> {
+    let taken_later = crate::xefg::presents()
+        || wanted().1 != 0
+        || generated_each() != 0
+        || crate::framewarp::active()
+        || crate::dlss::nr::epoch() != 0;
+    read_nr(&mut held(&SUBMITTED), taken_later, |i| {
+        let view = i.camera.as_ref().and_then(|c| View::of(c, i))?;
+        Some(crate::studio::Depth {
+            texture: i.copies.depth.clone(),
+            size: i.render,
+            to_world: view.to_world,
+            to_clip: view.to_clip,
+            jitter: i.jitter,
             hold: Box::new(i.copies.clone()),
         })
     })

@@ -247,6 +247,7 @@ dependencies = [
  "larp-loader",
  "larp-pe",
  "larp-shader",
+ "larp-studio",
  "larp-tracy",
  "larp-ultrawide",
  "memchr",
@@ -331,6 +332,7 @@ dependencies = [
  "larp-opus",
  "larp-overlay",
  "larp-pe",
+ "larp-studio",
  "larp-tracy",
  "opus-pure",
  "tracing",
@@ -398,6 +400,18 @@ dependencies = [
  "windows",
  "windows-sys",
  "zlib-rs",
+]
+
+[[package]]
+name = "larp-studio"
+version = "0.1.0"
+dependencies = [
+ "larp-core",
+ "larp-game",
+ "larp-gpu",
+ "larp-loader",
+ "tracing",
+ "windows",
 ]
 
 [[package]]

@@ -523,6 +523,13 @@ pub(crate) fn game_language_override() -> Option<&'static str> {
     .as_deref()
 }
 
+/// The locale the title asks for at its start, which it chooses its language by ([`GetUserDefaultLocaleName`]): "fr-FR".
+pub fn game_locale() -> String {
+    let mut name = [0_u16; 85];
+    let long = GetUserDefaultLocaleName(name.as_mut_ptr(), name.len() as i32);
+    String::from_utf16_lossy(&name[..usize::try_from(long).unwrap_or(0).saturating_sub(1).min(name.len())])
+}
+
 /// Writes `locale` as NUL-terminated UTF-16 into `out[..cap]`, returning the
 /// number of UTF-16 code units written (including NUL) or `0` on insufficient buffer.
 fn write_locale_wide(locale: &str, out: *mut u16, cap: i32) -> i32 {

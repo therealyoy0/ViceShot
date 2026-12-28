@@ -701,6 +701,14 @@ pub(super) fn hit_target(size: [u32; 2]) -> Option<ID3D12Resource> {
     targets(&host.device, size, [true, false]).ok()?.hit
 }
 
+/// The guides as they are, if there are any of this size with a hit distance.
+pub(super) fn for_studio(size: [u32; 2]) -> Option<crate::studio::Mirrors> {
+    let held = TARGETS.lock().unwrap_or_else(|e| e.into_inner());
+    let t = held.0.as_ref().filter(|t| t.size == size)?;
+    let [paint, shine, faces] = t.guides.clone();
+    Some(crate::studio::Mirrors { size, faces, shine, paint, far: t.hit.clone()?, glass: None })
+}
+
 struct HeldTargets(Option<Targets<ID3D12Resource>>);
 // SAFETY: D3D12 resources are free-threaded; reached under `TARGETS`' lock.
 unsafe impl Send for HeldTargets {}

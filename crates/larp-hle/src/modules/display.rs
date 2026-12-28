@@ -188,7 +188,7 @@ fn screenshot_with(
         Ok(value) => put(result, value),
         Err(e) => {
             static FIRST: std::sync::Once = std::sync::Once::new();
-            FIRST.call_once(|| tracing::warn!(error = %e, "screenshot: PNG not saved, check the data directory and try again in photo mode (said once)"));
+            FIRST.call_once(|| tracing::warn!(error = %e, "screenshot: not saved, check the data directory and try again in photo mode (said once)"));
             E_FAIL
         }
     }
@@ -196,17 +196,19 @@ fn screenshot_with(
 
 fn save_screenshot() -> Screenshot {
     let folder = larp_core::config::Config::load()?.data_subdir("screenshots")?;
-    let (id, png) = larp_gpu::capture::photo::capture_png()?;
+    let (photo, ending) = larp_studio::photo::take(&folder)?;
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis();
+    static NUMBER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let id = NUMBER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let local_id = format!("photo-{timestamp}-{}-{id}", std::process::id());
     let result = XAppCaptureTakeScreenshotResult::sdr(&local_id).ok_or("screenshot ID too long")?;
-    let path = folder.join(format!("{local_id}.png"));
+    let path = folder.join(format!("{local_id}.{ending}"));
     larp_core::policy::ensure_outside_repo(&path)?;
-    write_new(&path, |file| file.write_all(&png))?;
-    tracing::info!(%local_id, "screenshot: saved PNG in the data directory's screenshots folder");
+    write_new(&path, |file| file.write_all(&photo))?;
+    tracing::info!(%local_id, ending, "screenshot: saved in the data directory's screenshots folder");
     Ok(result)
 }
 

@@ -1,5 +1,5 @@
 // Ported from larp-more-better v0.8.1 (GPL-3.0-or-later); the raw reflections are Beer by Foxhound's.
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use windows::Win32::Graphics::Direct3D12::ID3D12Resource;
 use windows::Win32::Graphics::Dxgi::Common::*;
@@ -36,8 +36,23 @@ pub(crate) fn prepare() -> Result<(), &'static str> {
     pass().map(|_| ())
 }
 
+type Noted = ([u32; 2], ID3D12Resource, u64);
+/// The last frame's reflector depth, if there was glass in it, and the present before.
+static NOTED: Mutex<Option<Noted>> = Mutex::new(None);
+
+pub(crate) fn note(render: [u32; 2], reflector: Option<ID3D12Resource>) {
+    *NOTED.lock().unwrap_or_else(|e| e.into_inner()) = reflector.map(|depth| (render, depth, crate::queue::presented()));
+}
+
+/// The depth with the glass of the frame just made, for the photo studio's own settings.
+pub(crate) fn for_studio(render: [u32; 2]) -> Option<ID3D12Resource> {
+    let noted = NOTED.lock().unwrap_or_else(|e| e.into_inner());
+    noted.as_ref().filter(|(size, _, at)| *size == render && crate::queue::presented().saturating_sub(*at) <= 2).map(|(_, depth, _)| depth.clone())
+}
+
 pub(super) fn clear() {
     REFLECTOR.clear();
+    NOTED.lock().unwrap_or_else(|e| e.into_inner()).take();
 }
 
 /// Writes the glass guides in place and returns reflector depth. The RGBA16_FLOAT diffuse albedo enters and leaves in NON_PIXEL_SHADER_RESOURCE | PIXEL_SHADER_RESOURCE.

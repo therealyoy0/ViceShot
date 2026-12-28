@@ -1594,8 +1594,8 @@ unsafe fn apply_ui_plane(block: *mut u8, run: (u32, u32), approved: Option<(u32,
 /// detour of the settings apply as a fork that forces 3840x2160 here, and
 /// maps its UI from that size; at 4K it is
 /// off, as the stock budget expects (a flag the title saved from a run at
-/// another size would otherwise stay on), unless `LARP_4K_UI_PLANE=1` asks for
-/// it in both places. The size is the run's, from its
+/// another size would otherwise stay on), if `LARP_4K_UI_PLANE=0` asks for
+/// none in both places. The size is the run's, from its
 /// first apply: the title makes its back buffers once.
 ///
 /// # Safety

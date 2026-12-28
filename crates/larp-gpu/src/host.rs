@@ -22901,6 +22901,7 @@ struct Presenter {
     /// again once that one has finished).
     ahead: Vec<(HostList, u64)>,
     filter: crate::color_filter::Filter,
+    studio: crate::studio::Stage,
     hwnd: HWND,
     meter: Meter,
 }
@@ -23769,6 +23770,7 @@ impl Host {
                 Ok(()) => {
                     (p.width, p.height, p.format) = (width, height, format);
                     p.filter.resize();
+                    p.studio.resize();
                     let was = SWAPCHAIN_SIZE.swap(
                         (u64::from(width) << 32) | u64::from(height),
                         Ordering::AcqRel,
@@ -23800,9 +23802,12 @@ impl Host {
         }
         // Select one scene for generation, both warp paths, readbacks and direct
         // presentation. The title keeps its unmodified image and temporal history.
+        p.studio.begin();
         let enhanced = crate::dlss::nr::present(self, shown, size, format);
         let corrected = p.filter.present(self, enhanced.as_deref().unwrap_or(shown), size, format);
         let selected = corrected.or(enhanced);
+        let dressed = p.studio.present(self, selected.as_deref().unwrap_or(shown), size, format);
+        let selected = dressed.or(selected);
         let shown = selected.as_deref().unwrap_or(shown);
         let texture = &shown.texture;
         // Frame generation shows the frame itself, behind the frames it
@@ -24196,6 +24201,7 @@ impl Host {
                 copy,
                 ahead: Vec::new(),
                 filter: Default::default(),
+                studio: Default::default(),
                 hwnd,
                 meter: Meter::new(),
             })

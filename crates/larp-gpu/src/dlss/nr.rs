@@ -672,7 +672,7 @@ pub(crate) struct Picture {
     /// The format our passes view the picture in.
     pub(crate) view: DXGI_FORMAT,
     /// That view decodes sRGB itself.
-    srgb_view: bool,
+    pub(crate) srgb_view: bool,
     /// The resolved picture's format: the view's without sRGB (an
     /// unordered access view cannot be sRGB), and one a copy takes to the
     /// picture.

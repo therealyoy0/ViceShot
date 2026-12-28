@@ -637,7 +637,22 @@ pub(crate) fn took(by_rr: bool) {
     }
 }
 
+/// What it knew of what mirrors in the frame just made, for the photo studio's own settings.
+pub(crate) fn for_studio(render: [u32; 2]) -> Option<crate::studio::Mirrors> {
+    // (The present that asks comes right after the frame's upscale.)
+    let age = crate::queue::presented().checked_sub(EVALUATED.load(Relaxed))?;
+    if age > 2 {
+        return None;
+    }
+    let mirrors = convert::for_studio(render)?;
+    Some(crate::studio::Mirrors { glass: crate::rrraw::guides::glass::for_studio(render), ..mirrors })
+}
+
+/// The present before the last frame it made, and one: nought is none yet.
+static EVALUATED: AtomicU64 = AtomicU64::new(u64::MAX);
+
 pub(crate) fn eval_succeeded() {
+    EVALUATED.store(crate::queue::presented(), Relaxed);
     FAILED_IN_A_ROW.store(0, Relaxed);
     USED.fetch_add(1, Relaxed);
 }

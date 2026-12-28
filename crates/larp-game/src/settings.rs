@@ -571,13 +571,14 @@ pub fn aspect_group(w: u32, h: u32) -> Option<Aspect> {
     })
 }
 
-/// Whether a 3840x2160 output gets a separate interface plane too
-/// (`LARP_4K_UI_PLANE=1`), as every other size has. The scene plane then has no
-/// interface in it, which Reflex 2 Frame Warp needs. Off by default: the title
-/// draws its interface into the 4K picture itself and needs 64 MiB less.
+/// Whether a 3840x2160 output gets a separate interface plane too, as every
+/// other size has. The scene plane then has no interface in it, which Reflex 2
+/// Frame Warp and the photo studio's own settings need. With
+/// `LARP_4K_UI_PLANE=0` the title draws its interface into the 4K picture
+/// itself and needs 64 MiB less.
 pub fn plane_at_4k() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("LARP_4K_UI_PLANE").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("LARP_4K_UI_PLANE").map_or(true, |v| v.trim() != "0"))
 }
 
 /// The largest the title's UI plane (its second set of back buffers) gets

@@ -574,7 +574,7 @@ fn enlarge_render_pools(c: &larp_game::hooks::Capacities, base: usize) -> bool {
 /// at title+0x247AF2D).
 ///
 /// Each set has two RGBA8 buffers in 128x128 tiles of 64 KiB. The title
-/// uses a 4K UI plane below 4K and none at 4K, unless asked
+/// uses a 4K UI plane below 4K and at 4K one unless none is asked for
 /// (`larp_game::settings::plane_at_4k`). With VI-Ultrawide applied the UI can
 /// have its own scale, and the leftover check is disabled.
 fn backbuffer_budget(
@@ -3930,7 +3930,7 @@ mod backbuffer_budget_tests {
     fn budgets_match_the_title_at_every_listed_output() {
         // Series X stock (two 4K buffers) and Series S stock (1080p + the UI plane's 4K set).
         assert_eq!(backbuffer_budget_for(3840, 2160, None, false), Some(0x0400_0000));
-        // LARP_4K_UI_PLANE=1 adds the interface's own 4K set.
+        // Unless LARP_4K_UI_PLANE=0, there is the interface's own 4K set.
         assert_eq!(backbuffer_budget_for(3840, 2160, None, true), Some(0x0800_0000));
         assert_eq!(backbuffer_budget_for(1920, 1080, None, true), Some(0x0520_0000));
         assert_eq!(backbuffer_budget_for(1920, 1080, None, false), Some(0x0520_0000));

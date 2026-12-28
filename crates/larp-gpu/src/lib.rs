@@ -156,6 +156,7 @@ pub use stall::{disk_read, notices_from, settings_applied};
 #[cfg(feature = "diagnostics")]
 pub use stall::ticks;
 pub mod streamed;
+pub mod studio;
 pub mod tablefill;
 mod vendor;
 pub use vendor::{TranslationFixture, TranslationProfile, runs_under_wine, stand_in_for};

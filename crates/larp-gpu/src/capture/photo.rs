@@ -82,16 +82,52 @@ impl PhotoRequests {
 
 static PHOTOS: PhotoRequests = PhotoRequests::new();
 
+/// The presents so far, and the first a photo may be of.
+static PRESENTS: AtomicU64 = AtomicU64::new(0);
+static NOT_BEFORE: AtomicU64 = AtomicU64::new(0);
+
+/// Asked once by every present.
 pub(crate) fn claim_pending() -> Option<Sender<PhotoFrame>> {
+    let present = PRESENTS.fetch_add(1, Relaxed);
+    if present < NOT_BEFORE.load(Relaxed) {
+        return None;
+    }
     PHOTOS.take()
 }
 
-/// Wait up to two seconds for a presented frame, then encode it at full
-/// resolution as an SDR PNG. Returns the request number and file bytes.
-pub fn capture_png() -> Result<(u64, Vec<u8>)> {
+/// What the window showed.
+pub struct Shot {
+    pub size: [u32; 2],
+    pub format: DXGI_FORMAT,
+    /// From one row to the next, in bytes.
+    pub pitch: usize,
+    pub rows: Vec<u8>,
+    /// On a screen in HDR: how bright white is, in nits.
+    pub hdr_paper_white: Option<f32>,
+}
+
+impl Shot {
+    /// As an SDR PNG, at full resolution.
+    pub fn png(&self) -> Result<Vec<u8>> {
+        let pixel_size = pixel_size(self.format)?;
+        let pq = self.hdr_paper_white.map(pq_table);
+        super::png_rows(self.size[0], self.size[1], self.pitch, &self.rows, 1, pixel_size, |p| {
+            photo_pixel(self.format, p, pq.as_ref())
+        })?
+        .encode()
+    }
+}
+
+/// Wait up to two seconds for a frame that is presented at least `later`
+/// presents from now: those before may still show the menu it was asked from.
+pub fn capture_shot(later: u64) -> Result<Shot> {
+    NOT_BEFORE.store(PRESENTS.load(Relaxed) + later, Relaxed);
     let (id, receive) = PHOTOS.request()?;
     let photo = PHOTOS.wait(id, receive, PRESENT_TIMEOUT)?;
-    Ok((id, photo.rows()?.encode()?))
+    let format = photo.footprint.Footprint.Format;
+    super::with_read_back(&photo.buffer, &photo.footprint, pixel_size(format)?, |width, height, pitch, rows| {
+        Ok(Shot { size: [width, height], format, pitch, rows: rows.to_vec(), hdr_paper_white: photo.hdr_paper_white })
+    })
 }
 
 fn pixel_size(format: DXGI_FORMAT) -> Result<usize> {
@@ -106,6 +142,7 @@ fn pixel_size(format: DXGI_FORMAT) -> Result<usize> {
     }
 }
 
+#[cfg(test)]
 impl PhotoFrame {
     fn rows(&self) -> Result<super::PngRows> {
         let format = self.footprint.Footprint.Format;

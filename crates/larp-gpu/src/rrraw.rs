@@ -1625,7 +1625,10 @@ pub(crate) fn record_surface_chain(
     let (water, glass) = (inputs.water.is_some(), inputs.glass.is_some());
     let result = record_chain(list, trace, depth, targets, render, jitter, serial, inputs);
     drop(layers);
-    result.map(|_| surfaces::note_recorded(water, glass))
+    result.map(|made| {
+        guides::glass::note(render, made.reflector);
+        surfaces::note_recorded(water, glass)
+    })
 }
 
 /// Optional surface plans share the same trace, scene depth and output textures.
