@@ -1,11 +1,12 @@
 # ViceShot
 
-Speed blur, spinning wheels, a light for your car alone and film looks, right inside GTA VI's own photo studio.
+A free camera, speed blur, spinning wheels, a light for your car alone and film looks, right inside GTA VI's own photo studio.
 
 ViceShot turns the game's photo studio into a full one. There is no extra menu to open: everything sits in the studio's own menu, in clearer tabs.
 
 ## What it adds
 
+- **Free Camera**: leaves the character behind and flies anywhere, at the speed of the studio's own Camera Speed setting
 - **Speed Blur**: the scenery streaks past your vehicle, by how fast it really goes. The car stays sharp, and what its paint and windows mirror streaks too
 - **Wheel Spin**: the wheels of the last vehicle you drove look like they are turning, tyres included
 - **Subject Light**: brightens or darkens the last vehicle you drove, and nothing else
@@ -33,6 +34,22 @@ Photos go to the `screenshots` folder of Vodka Continued's data.
 
 **To remove it:** delete ViceShot's `vodka-continued.exe` and give the original its name back. An update of Vodka Continued removes ViceShot too.
 
+## Free Camera
+
+Turn it on in the **Framing** tab. It is off each time you open the studio, and the game's own camera comes back when you turn it off.
+
+| Xbox controller | What it does |
+| --- | --- |
+| Left stick | Forward, back and to the sides |
+| Right stick | Looks around |
+| RT / LT | Up / down |
+| Y | Hides the studio's interface, and brings it back |
+| D-pad up / down, interface hidden | Zooms in / out |
+| D-pad left / right, interface hidden | Tilts |
+| Click the left stick | Back to where the camera started |
+
+While you move one of the studio's lights, the camera stays where it is. It goes through walls, and far from your character the world can be less detailed.
+
 ## Good to know
 
 - Speed Blur is for a vehicle that moves: drive, then open the photo studio. Hold still for about half a second before you take the photo, the blur gets finer over 12 frames.
@@ -47,7 +64,7 @@ Photos go to the `screenshots` folder of Vodka Continued's data.
 
 ## Build it
 
-The second commit is ViceShot, the first one is Vodka Continued as it was. Most of ViceShot is in [crates/larp-studio](crates/larp-studio). On Windows, with Visual Studio's C++ tools, the Windows SDK and Rust:
+The first commit is Vodka Continued as it was, all that follows is ViceShot. Most of ViceShot is in [crates/larp-studio](crates/larp-studio). On Windows, with Visual Studio's C++ tools, the Windows SDK and Rust:
 
 ```powershell
 $env:DXC = 'C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe'
@@ -59,6 +76,8 @@ The result is `vodka.exe`, which takes the place of `vodka-continued.exe`.
 ## Credits and license
 
 Based on Vodka Continued by ClemEsBot1 and contributors, which goes back to VODKA by skuza and Hustler by CoinTosser. See [native/CREDITS.md](native/CREDITS.md) and [native/NOTICE.md](native/NOTICE.md). Its own README is [README.vodka-continued.md](README.vodka-continued.md).
+
+The Free Camera is written after [Free Camera Photo Studio](https://github.com/HTTPJXRDN/GTA-VI-Free-Camera-Photo-Studio) by HTTPJXRDN and contributors, under the [MIT license](crates/larp-studio/FREE-CAMERA-LICENSE.txt).
 
 GPL-3.0-or-later, without warranty. ViceShot is not an official Vodka Continued release, and is not affiliated with Rockstar Games.
 

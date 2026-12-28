@@ -34,9 +34,9 @@ enum Piece {
 
 /// The script's number of our first setting; the others follow.
 const FIRST: i32 = 100;
-const SETTINGS: usize = 23;
+const SETTINGS: usize = 24;
 /// What they are when the studio opens, and the most they can be: a hundred, or the last one of several ([`SEVERAL`]).
-const BEGINS: [i32; SETTINGS] = [0, 100, 0, 0, 0, 0, 0, 50, 50, 0, 0, 70, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 50];
+const BEGINS: [i32; SETTINGS] = [0, 100, 0, 0, 0, 0, 0, 50, 50, 0, 0, 70, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 50, 0];
 const MOST: [i32; SETTINGS] = {
     let (mut most, mut i) = ([100; SETTINGS], 0);
     while i < SEVERAL.len() {
@@ -60,6 +60,8 @@ const RUSH: usize = 21;
 /// Which makes the car brighter or darker: half of all leaves it as it is, and the whole is this many times twice as bright.
 const LIGHT: usize = 22;
 const STOPS: f32 = 2.0;
+/// Which says that the camera goes where the player wants. It is no part of the picture.
+const FREE: usize = 23;
 
 static VALUES: [AtomicI32; SETTINGS] = [const { AtomicI32::new(0) }; SETTINGS];
 
@@ -171,6 +173,11 @@ pub(crate) fn kind() -> Kind {
     Kind::ALL.get(VALUES[FILE].load(Relaxed).max(0) as usize).copied().unwrap_or_default()
 }
 
+/// Whether the camera goes where the player wants.
+pub(super) fn free() -> bool {
+    VALUES[FREE].load(Relaxed) != 0
+}
+
 /// So many frames without the studio, and it was closed for good. (The menu asks for our values whenever it makes its tabs.)
 const CLOSED: u32 = 60;
 
@@ -222,6 +229,7 @@ extern "system" fn command(call: *mut Call) {
                 return engine(call);
             }
         }
+        super::free_camera::the_menu_is_there();
         if Look::of(std::array::from_fn(|i| VALUES[i].load(Relaxed))).asks_for_the_car() {
             super::wheels::look();
         }

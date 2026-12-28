@@ -142,6 +142,7 @@ const LEFT_SHOULDER: u32 = 0x400;
 const RIGHT_SHOULDER: u32 = 0x800;
 const BUMPERS: u32 = LEFT_SHOULDER | RIGHT_SHOULDER;
 const AIRCRAFT_STYLE_BUTTONS: u32 = BUMPERS | X | A;
+const _: () = assert!(matches!(larp_studio::BUTTONS, [Y, UP, DOWN, LEFT, RIGHT]));
 const LEFT_STICK: u32 = 0x1000;
 const RIGHT_STICK: u32 = 0x2000;
 
@@ -3284,7 +3285,9 @@ impl State {
         // Before the taps: a retained virtual pad tap is not a new press.
         let directions = sample.pad.directions();
         menumouse::on_keys(directions, std::mem::replace(&mut self.key_directions, directions));
-        let merged = sample.merge(pad, &mut self.taps, now);
+        let mut merged = sample.merge(pad, &mut self.taps, now);
+        // (The photo studio's free camera has the d-pad while the studio's interface is hidden.)
+        merged.buttons = larp_studio::buttons(merged.buttons);
         self.update(devices, PAD, Some(Value::Pad(merged)), now, &mut events);
         self.update(devices, KEYBOARD, Some(Value::Keys(keys)), now, &mut events);
         events

@@ -9,6 +9,7 @@ use larp_gpu::studio::{Scene, Turn};
 
 mod coded;
 mod draw;
+mod free_camera;
 pub mod photo;
 mod photo_lamps;
 mod photo_menu;
@@ -19,6 +20,10 @@ mod soft;
 mod testgpu;
 mod turning;
 mod wheels;
+
+pub use free_camera::buttons;
+/// The pad's buttons that [`buttons`] knows, as the title is told of them: Y, then the cross up, down, to the left and to the right.
+pub const BUTTONS: [u32; 5] = [free_camera::Y, free_camera::UP, free_camera::DOWN, free_camera::LEFT, free_camera::RIGHT];
 
 /// The program all of this is of.
 const BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
@@ -34,6 +39,7 @@ pub fn install(blake3_hex: &str, base: usize, language: &str) {
         photo_studio::install(base);
         photo_lamps::install(base);
         wheels::install(base);
+        free_camera::install(base);
         photo_menu::install(base, language);
     }
     larp_gpu::studio::install(Box::new(Studio::default()));

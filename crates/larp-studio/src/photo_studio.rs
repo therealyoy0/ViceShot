@@ -5,10 +5,10 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 /// Where the engine keeps the object, and the object's table of functions.
-const KEPT: usize = 0x98C_14C8;
-const TABLE: usize = 0x63D_97E0;
-const CAMERA: usize = 0x2D0;
-const STATE: usize = 0x434;
+pub(super) const KEPT: usize = 0x98C_14C8;
+pub(super) const TABLE: usize = 0x63D_97E0;
+pub(super) const CAMERA: usize = 0x2D0;
+pub(super) const STATE: usize = 0x434;
 const LEADS: u8 = 2;
 
 /// Two of the engine's functions say so: the one that has the object, and the beginning of one that asks for the flag.
@@ -31,23 +31,26 @@ pub(crate) fn open() -> bool {
 pub(super) unsafe fn turn() {
     let base = BASE.load(Relaxed);
     // SAFETY: by contract; the program is as it was compared.
-    let now = base != 0 && unsafe { leads(base + KEPT, base + TABLE) };
+    let now = base != 0 && unsafe { leads(base + KEPT, base + TABLE) }.is_some();
     if OPEN.swap(now, Relaxed) != now {
         tracing::info!("photo studio: {}", if now { "open" } else { "closed" });
     }
     super::photo_menu::turn(now);
 }
 
+/// The object, if it leads a camera.
+///
 /// # Safety
 /// The engine keeps its object, or nothing, at `kept`.
-unsafe fn leads(kept: usize, table: usize) -> bool {
+pub(super) unsafe fn leads(kept: usize, table: usize) -> Option<usize> {
     // SAFETY: by contract.
     unsafe {
         let object = (kept as *const usize).read_volatile();
-        object != 0
+        let does = object != 0
             && (object as *const usize).read() == table
             && ((object + STATE) as *const u8).read_volatile() & LEADS != 0
-            && ((object + CAMERA) as *const usize).read_volatile() != 0
+            && ((object + CAMERA) as *const usize).read_volatile() != 0;
+        does.then_some(object)
     }
 }
 
@@ -73,7 +76,7 @@ mod tests {
         let table = 0x1234;
         let kept = object.as_mut_ptr() as usize;
         // SAFETY: this test's own.
-        let asks = |at: usize| unsafe { leads(at, table) };
+        let asks = |at: usize| unsafe { leads(at, table) }.is_some();
         // SAFETY: as above.
         let set = |at: usize, value: u64| unsafe { ((kept + at) as *mut u64).write(value) };
         assert!(!asks(&raw const *Box::new(0usize) as usize), "there is no object yet");

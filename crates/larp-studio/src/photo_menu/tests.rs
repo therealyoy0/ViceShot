@@ -45,7 +45,7 @@ fn the_script_sets_and_asks_what_is_ours_and_the_rest_is_the_engine_s() {
 fn every_one_of_several_has_its_name() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let named: Vec<usize> = SEVERAL.iter().map(|several| several.0).collect();
-    assert_eq!(named, [0, 6, 9, 10, 13, 14, 16, 17, FILE]);
+    assert_eq!(named, [0, 6, 9, 10, 13, 14, 16, 17, FILE, FREE]);
     assert_eq!(SEVERAL[8].2 as usize, Kind::ALL.len());
     assert_eq!(SEVERAL[7].2 as usize, BARS.len());
     for (setting, first, many) in SEVERAL {
@@ -81,7 +81,7 @@ fn as_it_begins_the_picture_stays_as_it_is() {
         assert_eq!(look.asks_for_the_car(), [SPIN, RUSH, LIGHT].contains(&i), "setting {i}");
     }
     // How much, and where, of nothing.
-    for i in [1, 7, 8, 11, 13, 15, 16] {
+    for i in [1, 7, 8, 11, 13, 15, 16, FREE] {
         assert!(!with(i, 10).does());
     }
     let none = |i: usize, strength: usize| {
@@ -262,4 +262,18 @@ fn what_is_ours_of_a_text_are_the_two_calls_of_the_engines_function() {
         let far = i32::from_le_bytes(call[1..].try_into().unwrap());
         assert_eq!((rva + 5).wrapping_add_signed(far as isize), FINDS);
     }
+}
+
+#[test]
+fn the_camera_is_the_game_s_until_the_player_says_so_and_again_when_the_studio_was_closed() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    begin_anew();
+    assert!(!free());
+    ask(&[FIRST + FREE as i32, 1], 0);
+    assert!(free());
+    // It is one of two, and nothing of the picture's.
+    assert_eq!((ask(&[FIRST + FREE as i32], 1), MOST[FREE]), (1, 1));
+    assert!(!Look::of(std::array::from_fn(|i| VALUES[i].load(Relaxed))).does());
+    begin_anew();
+    assert!(!free());
 }
