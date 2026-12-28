@@ -50,11 +50,30 @@ Turn it on in the **Framing** tab. It is off each time you open the studio, and 
 
 While you move one of the studio's lights, the camera stays where it is. It goes through walls, and far from your character the world can be less detailed.
 
+## Why an exe, and not a mod?
+
+Because a mod cannot do all of this today. ViceShot has two halves:
+
+| | From the `mods` folder? |
+| --- | --- |
+| The menu, the Free Camera, reading your speed and your wheels | Yes, that only touches the game |
+| Speed Blur, Wheel Spin, Subject Light, film looks, creative blur, cinema bars | No, not properly |
+
+The effects have to be drawn into the picture at one exact moment: before the interface and before frame generation. They also need to know how far away everything is, and what the paint and the windows mirror. Only Vodka Continued has all of that, and it has no way yet for a mod to ask for it. So ViceShot is built into it: `vodka-continued.exe` is Vodka Continued 1.1.3 with ViceShot inside.
+
+What that means for you:
+
+- **You can go back at any time.** Keep the original file, and give it its name back.
+- **You can see what was changed.** The first commit is Vodka Continued as it was: [everything that is different](https://github.com/therealyoy0/ViceShot/compare/90df5a3...main). You can also [build it yourself](#build-it).
+- **One version fits one version.** An update of Vodka Continued removes ViceShot, and needs a new ViceShot.
+
+If Vodka Continued lets mods draw into the picture one day, ViceShot can become a file for the `mods` folder.
+
 ## Good to know
 
 - Speed Blur is for a vehicle that moves: drive, then open the photo studio. Hold still for about half a second before you take the photo, the blur gets finer over 12 frames.
 - Only tested on an RTX 4080, at 4K with HDR. AMD cards have not been tested.
-- It is a modified build of Vodka Continued, not a plugin to drop in a mods folder.
+- It is a modified build of Vodka Continued, not a plugin to drop in a mods folder: [here is why](#why-an-exe-and-not-a-mod).
 - It is made for build 1.0.2.1 of the game. With another one, the studio's menu stays as it is.
 - At 4K it uses 64 MiB more video memory, so that the settings do not change the studio's own menu.
 - Thin things right beside the car, such as leaves behind a spoiler, can leave a few small marks in the speed blur.
