@@ -7,10 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering::Release};
 use larp_game::hooks::Function;
 use larp_gpu::studio::{Scene, Turn};
 
-mod coded;
 mod draw;
 mod free_camera;
-pub mod photo;
 mod photo_lamps;
 mod photo_menu;
 mod photo_studio;
@@ -21,9 +19,14 @@ mod testgpu;
 mod turning;
 mod wheels;
 
-pub use free_camera::buttons;
+pub use free_camera::{buttons, listens};
 /// The pad's buttons that [`buttons`] knows, as the title is told of them: Y, then the cross up, down, to the left and to the right.
 pub const BUTTONS: [u32; 5] = [free_camera::Y, free_camera::UP, free_camera::DOWN, free_camera::LEFT, free_camera::RIGHT];
+
+/// Whether the studio is open, as of the last frame.
+pub fn is_open() -> bool {
+    photo_studio::open()
+}
 
 /// The program all of this is of.
 const BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";

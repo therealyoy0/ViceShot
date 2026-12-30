@@ -217,6 +217,11 @@ fn clock() -> u64 {
     BEGAN.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
+/// Whether [`buttons`] does anything now.
+pub fn listens() -> bool {
+    UNTIL.load(Relaxed) != 0
+}
+
 /// The buttons held, on their way to the title: what it is to see of them.
 pub fn buttons(held: u32) -> u32 {
     let until = UNTIL.load(Relaxed);

@@ -15,8 +15,6 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicUsize, Ordering:
 use larp_game::hooks::Function;
 use windows::Win32::System::Memory::*;
 
-use crate::photo::Kind;
-
 mod recipe;
 use recipe::{FIRST_TEXT, ORIGINAL, PIECES, RESULT, SCRIPT_BYTES, SEVERAL, TEXTS, TRANSLATED};
 
@@ -53,7 +51,7 @@ pub(crate) const TURN: f32 = 1.75;
 const TAKEN: f32 = 0.05;
 /// Which of our settings has them turn.
 const SPIN: usize = 19;
-/// Which says what a photo is written as ([`Kind`]). It is no part of the picture, and stays when the studio is closed.
+/// Which says what a photo is written as. Vodka writes them, as PNG and nothing else: the first of the three it stays.
 const FILE: usize = 20;
 /// Which has the world go past the car, as fast as that goes.
 const RUSH: usize = 21;
@@ -168,11 +166,6 @@ pub(crate) fn look() -> Option<Look> {
     Some(Look::of(std::array::from_fn(|i| VALUES[i].load(Relaxed)))).filter(Look::does)
 }
 
-/// What the player wants photos written as.
-pub(crate) fn kind() -> Kind {
-    Kind::ALL.get(VALUES[FILE].load(Relaxed).max(0) as usize).copied().unwrap_or_default()
-}
-
 /// Whether the camera goes where the player wants.
 pub(super) fn free() -> bool {
     VALUES[FREE].load(Relaxed) != 0
@@ -241,7 +234,7 @@ fn value(number: i32) -> i32 {
 }
 
 fn set(number: i32, value: i32) {
-    if let Some(i) = place(number) {
+    if let Some(i) = place(number).filter(|&i| i != FILE) {
         VALUES[i].store(value.clamp(0, MOST[i]), Relaxed);
     }
 }
@@ -467,7 +460,11 @@ fn hash(bytes: &[u8]) -> u64 {
 /// See [`super::install`].
 pub(super) unsafe fn install(base: usize, language: &str) {
     begin_anew();
-    if std::env::var("LARP_PHOTO_MENU").is_ok_and(|v| v.trim() == "0") {
+    let off = std::env::var("LARP_PHOTO_MENU").is_ok_and(|v| v.trim() == "0");
+    // A Vodka that has a ViceShot of its own comes after us, and would take the menu from us: it is told to leave it.
+    // SAFETY: Windows's own copy of them, which every thread may change and read.
+    let _ = unsafe { windows::Win32::System::Environment::SetEnvironmentVariableW(windows::core::w!("LARP_PHOTO_MENU"), windows::core::w!("0")) };
+    if off {
         tracing::info!("photo studio: its menu stays the game's (LARP_PHOTO_MENU=0)");
         return;
     }
@@ -476,8 +473,6 @@ pub(super) unsafe fn install(base: usize, language: &str) {
         tracing::warn!("photo studio: the engine's texts are others; its menu stays the game's");
         return;
     }
-    let last = crate::photo::last_kind();
-    VALUES[FILE].store(Kind::ALL.iter().position(|&kind| kind == last).unwrap_or(0) as i32, Relaxed);
     tracing::info!("photo studio: our texts for {language}, {}", if texts(language) == TEXTS { "in English" } else { "translated" });
     let _ = OURS.set(texts(language).iter().map(|words| Text { functions: base + PLAIN, words: words.as_ptr() }).collect());
     let at = |(rva, entry)| Function { rva, entry, rip_relative: &[] };

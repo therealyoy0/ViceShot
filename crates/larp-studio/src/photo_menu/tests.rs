@@ -25,7 +25,8 @@ fn the_script_sets_and_asks_what_is_ours_and_the_rest_is_the_engine_s() {
         assert_eq!(ask(&[FIRST + i as i32], 1), begins as u64);
         // Never more than there is, nor less than nothing.
         ask(&[FIRST + i as i32, 5000], 0);
-        assert_eq!(ask(&[FIRST + i as i32], 1), MOST[i] as u64);
+        // (Photos are what Vodka writes.)
+        assert_eq!(ask(&[FIRST + i as i32], 1), if i == FILE { 0 } else { MOST[i] as u64 });
         ask(&[FIRST + i as i32, -3], 0);
         assert_eq!(ask(&[FIRST + i as i32], 1), 0);
     }
@@ -46,7 +47,8 @@ fn every_one_of_several_has_its_name() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let named: Vec<usize> = SEVERAL.iter().map(|several| several.0).collect();
     assert_eq!(named, [0, 6, 9, 10, 13, 14, 16, 17, FILE, FREE]);
-    assert_eq!(SEVERAL[8].2 as usize, Kind::ALL.len());
+    // (PNG, JPEG and HDR: the menu still names all three.)
+    assert_eq!(SEVERAL[8].2, 3);
     assert_eq!(SEVERAL[7].2 as usize, BARS.len());
     for (setting, first, many) in SEVERAL {
         let setting = setting as i32;
@@ -239,19 +241,13 @@ fn a_game_in_french_has_french_texts_and_all_others_english_ones() {
 }
 
 #[test]
-fn what_photos_are_written_as_stays_when_the_studio_is_closed() {
+fn photos_stay_what_vodka_writes() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     begin_anew();
-    for (i, kind) in Kind::ALL.into_iter().enumerate() {
-        set(FIRST + FILE as i32, i as i32);
-        set(FIRST, 1);
-        assert_eq!(kind, super::kind());
-        begin_anew();
-        assert_eq!((super::kind(), value(FIRST)), (kind, 0));
-        // It changes nothing in the picture.
-        assert!(!Look::of(std::array::from_fn(|i| VALUES[i].load(Relaxed))).does());
+    for i in 0..3 {
+        set(FIRST + FILE as i32, i);
+        assert_eq!(value(FIRST + FILE as i32), 0);
     }
-    set(FIRST + FILE as i32, 0);
 }
 
 /// Both calls lead to the function whose place [`finds`] hands on to.
