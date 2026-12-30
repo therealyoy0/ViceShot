@@ -26,7 +26,7 @@ In English and French, following the game's language.
 
 | | Tried in the game |
 | --- | --- |
-| [Vodka Continued](https://git.gtahub.st/ClemEsBot1/vodka-continued) 1.1.4 | Yes, with its native engine. ViceShot loads with the normal one too, but the effects have not been tried there |
+| Vodka Continued 1.1.4 | Yes, with its native engine. ViceShot loads with the normal one too, but the effects have not been tried there |
 | [Vodka Reborn](https://github.com/leoH967/VodkaReborn) 1.1.0 | Yes |
 
 - **DLSS** switched on, at any quality. Without it, or with FSR or XeSS, you have the menu and the Free Camera, but no effects
